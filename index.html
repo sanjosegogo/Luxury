@@ -559,7 +559,11 @@
                     if (expiryStr) {
                         const expiryDate = new Date(expiryStr);
                         if (!isNaN(expiryDate.getTime())) {
-                            notExpired = now <= expiryDate;
+                            // 以台灣時間(UTC+8)的到期日當天 23:59:59 為截止
+                            const TW = 8 * 3600 * 1000;
+                            const tw = new Date(expiryDate.getTime() + TW);
+                            const endOfDay = Date.UTC(tw.getUTCFullYear(), tw.getUTCMonth(), tw.getUTCDate(), 23, 59, 59, 999) - TW;
+                            notExpired = now.getTime() <= endOfDay;
                         }
                     }
                     return isEnabled && notExpired;
